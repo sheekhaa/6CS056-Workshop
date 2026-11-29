@@ -1,14 +1,7 @@
 <nav class="navbar">
-    <a href="{{ route('students.index') }}" class="brand">Training Institute</a>
-
-    <div>
-        <a href="{{ route('students.index') }}"
-           class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
-            Students
-        </a>
-        <a href="{{ route('courses.index') }}"
-           class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
-            Courses
-        </a>
+    <a class="navbar-brand" href="{{ route('students.index') }}">Training Institute</a>
+    <div class="navbar-links">
+        <a class="{{ request()->routeIs('students.*') ? 'active' : '' }}" href="{{ route('students.index') }}">Students</a>
+        <a class="{{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
     </div>
 </nav>

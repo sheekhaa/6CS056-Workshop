@@ -10,7 +10,9 @@ class CourseController extends Controller
 {
     public function index()
     {
-        return view('course.list', ['courses' => Course::all()]);
+        $courses = Course::all();
+
+        return view('course.list', compact('courses'));
     }
 
     public function create()
@@ -20,30 +22,36 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+        $validated['is_active'] = $request->boolean('is_active');
+
+        Course::create($validated);
 
         return redirect()
             ->route('courses.index')
-            ->with('success', "Course {$course->name} created successfully!");
+            ->with('success', 'Course created successfully.');
     }
 
     public function show(Course $course)
     {
-        return view('course.detail', ['course' => $course]);
+        return view('course.detail', compact('course'));
     }
 
     public function edit(Course $course)
     {
-        return view('course.edit', ['course' => $course]);
+        return view('course.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
-        $course->update($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+        $validated['is_active'] = $request->boolean('is_active');
+
+        $course->update($validated);
 
         return redirect()
             ->route('courses.show', $course)
-            ->with('success', 'Course updated successfully!');
+            ->with('success', 'Course updated successfully.');
     }
 
     public function destroy(Course $course)
@@ -52,18 +60,18 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with('success', 'Course deleted successfully!');
+            ->with('success', 'Course deleted successfully.');
     }
 
     private function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'duration' => 'required|integer|min:1|max:520',
-            'fee' => 'required|numeric|min:0|max:99999999.99',
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'duration' => ['required', 'integer', 'min:1'],
+            'fee' => ['required', 'numeric', 'min:0'],
             'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => 'boolean',
+            'is_active' => ['boolean'],
         ];
     }
 }

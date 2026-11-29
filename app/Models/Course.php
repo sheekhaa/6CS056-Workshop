@@ -18,8 +18,9 @@ class Course extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'duration' => 'integer',
             'fee' => 'decimal:2',
+            'is_active' => 'boolean',
         ];
     }
 }
