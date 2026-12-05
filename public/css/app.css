@@ -166,3 +166,18 @@ p.detail strong { display: inline-block; min-width: 140px; color: var(--muted); 
     form.form-card { padding: 16px; }
     p.detail strong { display: block; min-width: 0; }
 }
+
+/* ---------- Auth additions ---------- */
+.navbar .nav-user { color: #cfe0cf; margin-left: 16px; font-size: .9rem; }
+.navbar .nav-btn {
+    margin-left: 8px;
+    padding: 6px 12px;
+    border: 1px solid #5d7d60;
+    border-radius: var(--radius);
+    background: transparent;
+    color: #cfe0cf;
+    font: inherit;
+    cursor: pointer;
+}
+.navbar .nav-btn:hover { background: var(--green-700); color: #fff; }
+.navbar .inline-form { display: inline; }

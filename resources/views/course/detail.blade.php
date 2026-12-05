@@ -10,6 +10,9 @@
         <strong>Difficulty:</strong>
         <span class="badge badge-{{ strtolower($course->difficulty) }}">{{ $course->difficulty }}</span>
     </p>
+    @if(auth()->user()->isAdmin())
+        <p class="detail"><strong>Owner:</strong> {{ $course->user->name }}</p>
+    @endif
     <p class="detail"><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
 
     <p class="detail-links">
