@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Course extends Model
 {
-    // 'user_id' is not fillable: the owner is set from the logged-in user only.
     protected $fillable = [
         'name',
         'description',
@@ -21,11 +19,10 @@ class Course extends Model
     {
         return [
             'is_active' => 'boolean',
-            'fee' => 'decimal:2',
+            'fee'       => 'decimal:2',
         ];
     }
-
-    public function user(): BelongsTo
+    public function user()
     {
         return $this->belongsTo(User::class);
     }

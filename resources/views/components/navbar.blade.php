@@ -12,14 +12,6 @@
                 Students
             </a>
 
-            <span class="nav-user">
-                {{ auth()->user()->name }}
-                @if(auth()->user()->isAdmin())
-                    <span class="badge badge-medium">Admin</span>
-                @endif
-            </span>
-
-            {{-- Logout must be a POST request --}}
             <form action="{{ route('logout') }}" method="POST" class="inline-form">
                 @csrf
                 <button type="submit" class="nav-btn">Log Out</button>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -17,19 +16,17 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email'    => 'required|email',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            // Prevent session fixation
+        if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('courses.index'));
         }
 
-        // Same message for "unknown email" and "wrong password",
-        // so the form never reveals whether an account exists.
+        // Same message whether the email exists or not
         return back()
             ->withErrors(['email' => 'The provided credentials are incorrect.'])
             ->onlyInput('email');
@@ -42,23 +39,26 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        // Only these fields are read. 'role' is never taken from the request;
-        // the database default ('user') applies.
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // The 'hashed' cast on the User model hashes the password.
-        $user = User::create($validated);
+        // Only these three fields are used; role is never read from the request.
+        // The password is hashed by the 'hashed' cast in User::casts().
+        $user = User::create([
+            'name'     => $validated['name'],
+            'email'    => $validated['email'],
+            'password' => $validated['password'],
+        ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()
             ->route('courses.index')
-            ->with('success', "Welcome, {$user->name}! Your account has been created.");
+            ->with('success', 'Registration successful. Welcome!');
     }
 
     public function logout(Request $request)
@@ -68,8 +68,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()
-            ->route('login')
-            ->with('success', 'You have been logged out.');
+        return redirect()->route('login');
     }
 }

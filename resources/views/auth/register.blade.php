@@ -1,7 +1,7 @@
 <x-layouts.app title="Register">
     <h1>Register</h1>
 
-    <form action="{{ route('register') }}" method="POST" class="form-card">
+    <form action="{{ route('register.store') }}" method="POST">
         @csrf
 
         <x-form-input name="name" label="Name" />
@@ -10,6 +10,6 @@
         <x-form-input name="password_confirmation" label="Confirm Password" type="password" />
 
         <button type="submit" class="btn">Register</button>
-        <a href="{{ route('login') }}" class="btn btn-secondary">I already have an account</a>
+        <a href="{{ route('login') }}">Already have an account?</a>
     </form>
 </x-layouts.app>
