@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('course.list', ['courses' => Course::all()]);
+        $courses = $request->user()->role === 'admin'
+            ? Course::latest()->get()
+            : $request->user()->courses()->latest()->get();
+
+        return view('course.list', ['courses' => $courses]);
     }
 
     public function create()
@@ -20,7 +25,10 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+
+        // Owner comes from the authenticated user, never from the browser
+        $course = $request->user()->courses()->create($validated);
 
         return redirect()
             ->route('courses.index')
@@ -29,16 +37,22 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', ['course' => $course]);
     }
 
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.edit', ['course' => $course]);
     }
 
     public function update(Request $request, Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->update($request->validate($this->rules()));
 
         return redirect()
@@ -48,6 +62,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()
@@ -58,12 +74,35 @@ class CourseController extends Controller
     private function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'duration' => 'required|integer|min:1|max:520',
-            'fee' => 'required|numeric|min:0|max:99999999.99',
-            'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => 'boolean',
+            'name'        => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'duration'    => 'required|integer|min:1',
+            'fee'         => 'required|numeric|min:0',
+            'difficulty'  => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
+            'is_active'   => 'boolean',
         ];
+    }
+
+    public function search(Request $request)
+    {
+        // TODO:
+        // Extract the search parameter.
+        $search = $request->input('search', '');
+        // TODO:
+        // Build the course query.
+        $query = Course::query();
+        // TODO:
+        // Make sure normal users only search their own courses.
+        // Admin users should be able to search all courses.
+        if ($request->user()->role !== 'admin') {
+            $query->where('user_id', $request->user()->id);
+        }
+        // TODO:
+        // Search for courses whose name contains the supplied search term.
+        $courses = $query->where('name', 'like', '%' . $search . '%')
+                     ->get();
+        // TODO:
+        // Return the matching courses as JSON.
+        return response()->json($courses);
     }
 }
