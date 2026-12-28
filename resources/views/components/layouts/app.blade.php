@@ -8,10 +8,10 @@
     <title>{{ $title }} | Training Institute</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body>
+<body class="flex min-h-screen flex-col bg-page text-ink">
     <x-navbar />
 
-    <main class="container">
+    <main class="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-6 pb-10">
         <x-alert />
         {{ $slot }}
     </main>
